@@ -1,4 +1,4 @@
-import { Building2, LayoutDashboard, LogOut } from "lucide-react";
+import { AlertTriangle, Building2, CalendarRange, KeyRound, LayoutDashboard, LogOut, Receipt, Tags } from "lucide-react";
 import { BrandMark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/domains/auth/session";
@@ -10,6 +10,11 @@ export const dynamic = "force-dynamic";
 const NAV = [
   { href: "/admin", label: "Tableau de bord", icon: <LayoutDashboard /> },
   { href: "/admin/appartements", label: "Appartements", icon: <Building2 /> },
+  { href: "/admin/cotisations", label: "Cotisations", icon: <CalendarRange /> },
+  { href: "/admin/paiements", label: "Paiements", icon: <Receipt /> },
+  { href: "/admin/impayes", label: "Impayés", icon: <AlertTriangle /> },
+  { href: "/admin/tarifs", label: "Tarifs", icon: <Tags /> },
+  { href: "/admin/compte", label: "Mon compte", icon: <KeyRound /> },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

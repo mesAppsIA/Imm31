@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { addCents, formatMAD, toCents, toDecimal } from "@/lib/money";
+import { addCents, formatCents, formatMAD, toCents, toDecimal } from "@/lib/money";
 
 describe("montants (centimes entiers)", () => {
   test("conversion exacte depuis les NUMERIC PostgreSQL", () => {
@@ -21,6 +21,10 @@ describe("montants (centimes entiers)", () => {
   });
   test("formatage en dirhams", () => {
     expect(formatMAD("4500.00")).toBe("4 500 DH");
-    expect(formatMAD("150.50")).toBe("150,5 DH");
+    expect(formatMAD("150.50")).toBe("150,50 DH");
+    // PostgREST renvoie les NUMERIC sous forme de nombres JSON : ce sont des dirhams, pas des centimes
+    expect(formatMAD(3600)).toBe("3 600 DH");
+    expect(formatMAD(-12.3)).toBe("-12,30 DH");
+    expect(formatCents(toCents("0.05"))).toBe("0,05 DH");
   });
 });

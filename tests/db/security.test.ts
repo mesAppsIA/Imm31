@@ -41,12 +41,12 @@ describe("RLS et droits", () => {
     }
   });
 
-  test("le rôle anonyme ne peut exécuter que portal_situation", async () => {
+  test("le rôle anonyme ne peut exécuter que les fonctions du portail", async () => {
     const { rows } = await db.pool.query(`
       select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute')
        order by 1`);
-    expect(rows.map((r) => r.proname)).toEqual(["portal_situation"]);
+    expect(rows.map((r) => r.proname)).toEqual(["portal_receipt", "portal_situation"]);
   });
 
   test("un utilisateur connecté mais non administrateur ne voit rien", async () => {
@@ -306,8 +306,16 @@ describe("Surface d'API", () => {
        order by 1`);
     expect(rows.map((r) => r.f)).toEqual([
       "private.is_admin",
+      "private.today",
+      "public.admin_adjust_due",
+      "public.admin_cancel_payment",
+      "public.admin_generate_month",
       "public.admin_issue_portal_token",
+      "public.admin_receipt",
+      "public.admin_record_payment",
       "public.admin_revoke_portal_token",
+      "public.admin_set_fiber",
+      "public.admin_set_rule",
     ]);
   });
 });

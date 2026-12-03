@@ -27,9 +27,25 @@ export function addCents(...values: Cents[]): Cents {
   return values.reduce((a, b) => a + b, 0) as Cents;
 }
 
-const formatter = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+/** Montant renvoyé par la base (NUMERIC : chaîne ou nombre JSON selon le client) → centimes */
+export function dbCents(value: string | number | null | undefined): Cents {
+  if (value === null || value === undefined) return 0 as Cents;
+  return toCents(value);
+}
 
-export function formatMAD(value: Cents | string): string {
-  const c = typeof value === "string" ? toCents(value) : value;
-  return `${formatter.format(c / 100).replace(/ | /g, " ")} DH`;
+const intFmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+const decFmt = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Centimes → « 4 500 DH » ou « 150,50 DH » */
+export function formatCents(c: Cents): string {
+  const s = c % 100 === 0 ? intFmt.format(c / 100) : decFmt.format(c / 100);
+  return `${s.replace(/\u202f|\u00a0/g, " ")} DH`;
+}
+
+/**
+ * Montant décimal en dirhams tel que renvoyé par la base (« 4500.00 » ou 4500).
+ * Attention : un nombre est interprété en dirhams, jamais en centimes (utiliser formatCents).
+ */
+export function formatMAD(value: string | number | null | undefined): string {
+  return formatCents(dbCents(value));
 }
