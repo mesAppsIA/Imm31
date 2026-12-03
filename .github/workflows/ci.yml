@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      # Clés PUBLIQUES uniquement (variables du dépôt). Aucune clé secrète en CI.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://example.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_placeholder_for_build' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typage strict
+        run: npm run typecheck
+      - name: Tests unitaires
+        run: npm test
+      - name: Tests base de données (migrations, RLS, intégrité, portail)
+        run: npm run test:db
+      - name: Build
+        run: npm run build
+      - name: Tests de bout en bout
+        if: ${{ vars.NEXT_PUBLIC_SUPABASE_URL != '' }}
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e

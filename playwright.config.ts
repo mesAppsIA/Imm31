@@ -17,5 +17,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}/login`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    // Node n'utilise le proxy HTTP(S) de l'environnement que si on le demande (sans effet sans proxy)
+    env: { NODE_USE_ENV_PROXY: "1" },
   },
 });

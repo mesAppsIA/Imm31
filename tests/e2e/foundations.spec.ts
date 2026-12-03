@@ -21,7 +21,7 @@ test.describe("Accès administrateur", () => {
     await page.getByLabel("E-mail").fill("inconnu@example.com");
     await page.getByLabel("Mot de passe").fill("mauvais-mot-de-passe");
     await page.getByRole("button", { name: "Se connecter" }).click();
-    await expect(page.getByRole("alert")).toContainText(/incorrect|tentatives/);
+    await expect(page.getByRole("alert").filter({ hasText: /incorrect|tentatives/ })).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
   });
 
@@ -43,7 +43,9 @@ test.describe("Portail copropriétaire", () => {
 
   test("lien falsifié : refusé, et le jeton est effacé de la barre d'adresse", async ({ page }) => {
     await page.goto("/p#" + "Z".repeat(43));
-    await expect(page.getByRole("heading", { name: "Lien invalide ou expiré" })).toBeVisible();
+    // Refus explicite, ou blocage si la limite de tentatives est atteinte (les deux sont des refus)
+    await expect(page.getByRole("heading", { name: /Lien invalide ou expiré|Trop de tentatives/ })).toBeVisible();
+    await expect(page.getByText(/Appartement \d/)).toHaveCount(0);
     expect(new URL(page.url()).hash).toBe("");
   });
 
