@@ -308,14 +308,22 @@ describe("Surface d'API", () => {
       "private.is_admin",
       "private.today",
       "public.admin_adjust_due",
+      "public.admin_cancel_expense",
       "public.admin_cancel_payment",
+      "public.admin_delete_expense_draft",
       "public.admin_generate_month",
       "public.admin_issue_portal_token",
+      "public.admin_plan_recurring",
       "public.admin_receipt",
+      "public.admin_record_cash_movement",
+      "public.admin_record_expense",
       "public.admin_record_payment",
+      "public.admin_reverse_movement",
       "public.admin_revoke_portal_token",
       "public.admin_set_fiber",
       "public.admin_set_rule",
+      "public.admin_skip_occurrence",
+      "public.admin_validate_expense",
     ]);
   });
 });

@@ -1,4 +1,4 @@
-import { AlertTriangle, Building2, CalendarRange, KeyRound, LayoutDashboard, LogOut, Receipt, Tags } from "lucide-react";
+import { AlertTriangle, Building2, CalendarRange, FolderCog, KeyRound, LayoutDashboard, LogOut, PiggyBank, Receipt, Repeat, ShoppingCart, Tags, Wallet } from "lucide-react";
 import { BrandMark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/domains/auth/session";
@@ -13,6 +13,11 @@ const NAV = [
   { href: "/admin/cotisations", label: "Cotisations", icon: <CalendarRange /> },
   { href: "/admin/paiements", label: "Paiements", icon: <Receipt /> },
   { href: "/admin/impayes", label: "Impayés", icon: <AlertTriangle /> },
+  { href: "/admin/depenses", label: "Dépenses", icon: <ShoppingCart /> },
+  { href: "/admin/recurrentes", label: "Récurrentes", icon: <Repeat /> },
+  { href: "/admin/caisse", label: "Caisse", icon: <Wallet /> },
+  { href: "/admin/budgets", label: "Budgets", icon: <PiggyBank /> },
+  { href: "/admin/categories", label: "Catégories", icon: <FolderCog /> },
   { href: "/admin/tarifs", label: "Tarifs", icon: <Tags /> },
   { href: "/admin/compte", label: "Mon compte", icon: <KeyRound /> },
 ];

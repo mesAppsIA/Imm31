@@ -38,5 +38,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // /api/receipts : rafraîchit la session avant la génération du reçu (le contrôle reste dans la route)
-  matcher: ["/admin/:path*", "/login", "/api/receipts/:path*"],
+  matcher: ["/admin/:path*", "/login", "/api/receipts/:path*", "/api/documents/:path*"],
 };
