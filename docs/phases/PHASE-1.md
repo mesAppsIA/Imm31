@@ -47,5 +47,5 @@ plus le refus des modifications de mouvements validés (préalable au test 13).
 
 ## En attente
 
-- Solde réel de la caisse et mois de démarrage des cotisations (seed provisoire : 0 DH au 2026-01-01).
-- Création du compte administrateur (voir `docs/DEPLOIEMENT.md`).
+- Démarrage validé : caisse à 0 DH et cotisations dues à partir de janvier 2027 (migration `contributions_start`).
+- Compte administrateur créé et vérifié (connexion réelle testée). Mot de passe initial à changer.

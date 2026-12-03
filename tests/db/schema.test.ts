@@ -56,16 +56,16 @@ describe("Socle : schéma et données initiales", () => {
     expect(
       await expectPgError(
         db.pool.query(
-          "insert into contribution_rules (building_id, component, amount, effective_from) values ($1, 'syndic', 250, '2027-01-01')",
+          "insert into contribution_rules (building_id, component, amount, effective_from) values ($1, 'syndic', 250, '2028-01-01')",
           [b],
         ),
       ),
     ).toMatch(/conflicting|exclusion/);
     // Clôture de l'ancien tarif puis nouveau tarif à date d'effet : accepté
     await db.as({ kind: "owner" }, async (c) => {
-      await c.query("update contribution_rules set effective_to = '2027-01-01' where component = 'syndic'");
+      await c.query("update contribution_rules set effective_to = '2028-01-01' where component = 'syndic'");
       await c.query(
-        "insert into contribution_rules (building_id, component, amount, effective_from) values ($1, 'syndic', 250, '2027-01-01')",
+        "insert into contribution_rules (building_id, component, amount, effective_from) values ($1, 'syndic', 250, '2028-01-01')",
         [b],
       );
       const { rows } = await c.query("select count(*)::int n from contribution_rules where component = 'syndic'");
