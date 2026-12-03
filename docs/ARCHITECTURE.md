@@ -73,3 +73,19 @@ validé crée un mouvement de caisse. Le statut `pending` reste disponible (ex. 
 `project_calls`, `project_contributions`, `documents`, `announcements`, `audit_logs`.
 
 Le détail (colonnes, contraintes) est dans `supabase/migrations/`.
+
+## ADR-11 — Affectation des paiements et avances (phase 2)
+Un paiement est validé à la saisie (une étape). Les affectations explicites sont prioritaires ; le reste couvre les
+échéances les plus anciennes (syndic avant fibre). La part non affectée est une **avance** (crédit = paiements validés −
+affectations), affectée automatiquement à chaque génération de mois. En caisse, un mouvement par axe : syndic, fibre,
+et `divers` pour l'avance (axe figé au moment de l'encaissement ; l'analyse par composante se fait via les affectations).
+
+## ADR-12 — Génération mensuelle
+`private.generate_month` est idempotente (contraintes d'unicité). Une tâche pg_cron quotidienne (00:15 UTC) rattrape les
+mois manquants jusqu'au mois courant ; l'administrateur peut générer jusqu'au mois suivant. Fibre facturée si
+l'abonnement est actif le 1er du mois. Aucune modification rétroactive : tarifs et clôtures de fibre refusés sur des mois
+déjà générés (déclencheurs).
+
+## ADR-13 — Date métier de test
+`private.today()` lit `imm31.today` si défini (sessions SQL directes de test uniquement ; PostgREST ne permet pas de le
+définir), sinon la date Africa/Casablanca.
