@@ -23,7 +23,7 @@ export function DuesTable({ dues }: { dues: DueRow[] }) {
           <TH className="text-right">Payé</TH>
           <TH className="text-right">Reste</TH>
           <TH>Statut</TH>
-          <TH className="sr-only">Actions</TH>
+          <TH><span className="sr-only">Actions</span></TH>
         </tr>
       </THead>
       <TBody>

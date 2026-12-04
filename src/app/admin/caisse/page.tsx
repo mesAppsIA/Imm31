@@ -71,7 +71,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
               <TH className="text-right">Entrée</TH>
               <TH className="text-right">Sortie</TH>
               <TH className="text-right">Solde</TH>
-              <TH className="sr-only">Actions</TH>
+              <TH><span className="sr-only">Actions</span></TH>
             </tr>
           </THead>
           <TBody>

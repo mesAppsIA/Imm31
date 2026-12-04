@@ -17,7 +17,7 @@ test.describe("Reçus : accès protégé", () => {
     expect(r.status()).toBe(404);
   });
   test("pages de la phase 2 protégées", async ({ page }) => {
-    for (const p of ["/admin/cotisations", "/admin/paiements/nouveau", "/admin/impayes", "/admin/tarifs", "/admin/appartements/1"]) {
+    for (const p of ["/admin/cotisations", "/admin/paiements/nouveau", "/admin/impayes", "/admin/tarifs", "/admin/appartements/1", "/admin/reglages", "/admin/depenses", "/admin/caisse", "/admin/budgets", "/admin/recurrentes", "/admin/categories"]) {
       await page.goto(p);
       await expect(page).toHaveURL(/\/login$/);
     }
@@ -60,5 +60,39 @@ test.describe("Administrateur (lecture seule)", () => {
     await expect(page.getByRole("cell", { name: "200 DH" })).toBeVisible();
     await page.goto("/admin/compte");
     await expect(page.getByRole("heading", { name: "Changer le mot de passe" })).toBeVisible();
+  });
+
+  test("mobile : menu, grille des mois, réglages, aucun débordement (lecture seule)", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto("/login");
+    await page.getByLabel("E-mail").fill(email!);
+    await page.getByLabel("Mot de passe").fill(password!);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+
+    const nav = page.getByRole("navigation", { name: "Navigation principale" });
+    await expect(nav).toBeVisible();
+    await nav.getByRole("button", { name: "Menu" }).click();
+    await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
+    await page.getByRole("link", { name: "Réglages" }).click();
+    await expect(page.getByRole("heading", { name: "Réglages" })).toBeVisible();
+    await expect(page.getByRole("switch")).toHaveCount(15);
+
+    // Grille : cocher mars coche aussi les mois impayés antérieurs et calcule le total (aucun encaissement envoyé)
+    await page.goto("/admin/appartements/2");
+    const grid = page.getByRole("button", { name: /^(Janv\.|Mars) 2027$/ });
+    await expect(grid).toHaveCount(2);
+    const before = await page.getByRole("button", { pressed: true }).count();
+    await page.getByRole("button", { name: "Mars 2027" }).click();
+    expect(await page.getByRole("button", { pressed: true }).count()).toBeGreaterThan(before);
+    await expect(page.getByText(/\d+ mois/)).toBeVisible();
+
+    for (const p of ["/admin", "/admin/appartements", "/admin/appartements/2", "/admin/reglages", "/admin/depenses", "/admin/caisse", "/admin/paiements", "/admin/impayes", "/admin/budgets", "/admin/recurrentes", "/admin/cotisations", "/admin/categories", "/admin/compte"]) {
+      await page.goto(p);
+      const w = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(w, `débordement horizontal sur ${p}`).toBeLessThanOrEqual(390);
+    }
+    await ctx.close();
   });
 });
